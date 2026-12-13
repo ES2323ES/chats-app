@@ -245,7 +245,7 @@ public class MainActivity extends Activity {
 
         pullIndicator = createPullIndicator();
         content.addView(pullIndicator, new FrameLayout.LayoutParams(
-                dp(46), dp(46), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
+                dp(46), dp(46), Gravity.TOP | Gravity.CENTER_HORIZONTAL));
 
         root.addView(bar, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -1011,7 +1011,7 @@ public class MainActivity extends Activity {
                 dp(22), dp(22), Gravity.CENTER));
 
         circleBox.setAlpha(0f);
-        circleBox.setTranslationY(dp(64));
+        circleBox.setTranslationY(-dp(56));
         return circleBox;
     }
 
@@ -1248,14 +1248,14 @@ public class MainActivity extends Activity {
     }
 
     /**
-     * אזור התוכן: החלקה קצרה מלמטה למעלה מרעננת את הצ׳אט הנוכחי,
+     * אזור התוכן: משיכה מלמעלה למטה (בראש הדף) מרעננת את הצ׳אט הנוכחי,
      * והחלקה משמאל לימין פותחת את תפריט הצד.
      */
     private class GestureLayout extends FrameLayout {
         private final int slop;
         private float downX;
         private float downY;
-        private boolean pullingUp;
+        private boolean pullingDown;
         private boolean swipingDrawer;
 
         GestureLayout(Context context) {
@@ -1274,10 +1274,9 @@ public class MainActivity extends Activity {
             float dx = x - downX;
             float dy = y - downY;
             WebView w = currentWeb();
-            int h = getHeight();
-            if (w != null && dy < -slop && Math.abs(dy) > Math.abs(dx) * 1.2f
-                    && downY > h - dp(160) && !w.canScrollVertically(1)) {
-                pullingUp = true;
+            if (w != null && dy > slop && Math.abs(dy) > Math.abs(dx) * 1.2f
+                    && downY < dp(160) && !w.canScrollVertically(-1)) {
+                pullingDown = true;
                 return true;
             }
             if (dx > slop * 2 && Math.abs(dx) > Math.abs(dy) * 2
@@ -1289,19 +1288,19 @@ public class MainActivity extends Activity {
             return false;
         }
 
-        private void showBottomPull(float upwardDistance) {
-            float d = Math.min(upwardDistance, dp(72));
-            pullIndicator.setAlpha(Math.min(1f, d / dp(42)));
-            pullIndicator.setTranslationY(dp(64) - d * 1.25f);
+        private void showTopPull(float downwardDistance) {
+            float d = Math.min(downwardDistance, dp(88));
+            pullIndicator.setAlpha(Math.min(1f, d / dp(56)));
+            pullIndicator.setTranslationY(d - dp(56));
             if (pullIcon != null) {
-                pullIcon.setRotation(d * 5f);
+                pullIcon.setRotation(d * 4f);
             }
         }
 
         private void finishGesture() {
-            pullingUp = false;
+            pullingDown = false;
             swipingDrawer = false;
-            pullIndicator.animate().alpha(0f).translationY(dp(64)).setDuration(180);
+            pullIndicator.animate().alpha(0f).translationY(-dp(56)).setDuration(180);
             if (pullIcon != null) {
                 pullIcon.animate().rotation(0f).setDuration(180);
             }
@@ -1313,14 +1312,14 @@ public class MainActivity extends Activity {
             if (action == MotionEvent.ACTION_DOWN) {
                 downX = e.getX();
                 downY = e.getY();
-                pullingUp = false;
+                pullingDown = false;
                 swipingDrawer = false;
                 return false;
             }
-            if (action == MotionEvent.ACTION_MOVE && !pullingUp && !swipingDrawer && gesturesAllowed()) {
+            if (action == MotionEvent.ACTION_MOVE && !pullingDown && !swipingDrawer && gesturesAllowed()) {
                 return startGesture(e.getX(), e.getY());
             }
-            return pullingUp || swipingDrawer;
+            return pullingDown || swipingDrawer;
         }
 
         @Override
@@ -1331,19 +1330,19 @@ public class MainActivity extends Activity {
                 case MotionEvent.ACTION_DOWN:
                     downX = e.getX();
                     downY = e.getY();
-                    pullingUp = false;
+                    pullingDown = false;
                     swipingDrawer = false;
                     return gesturesAllowed();
                 case MotionEvent.ACTION_MOVE:
-                    if (!pullingUp && !swipingDrawer && gesturesAllowed()) {
+                    if (!pullingDown && !swipingDrawer && gesturesAllowed()) {
                         startGesture(e.getX(), e.getY());
                     }
-                    if (pullingUp) {
-                        showBottomPull(Math.max(0f, -dy * 0.65f));
+                    if (pullingDown) {
+                        showTopPull(Math.max(0f, dy * 0.55f));
                     }
                     return true;
                 case MotionEvent.ACTION_UP:
-                    if (pullingUp && (-dy * 0.65f) >= dp(42)) {
+                    if (pullingDown && (dy * 0.55f) >= dp(56)) {
                         refreshCurrent();
                     }
                     if (swipingDrawer && dx > dp(70)) {
@@ -1841,7 +1840,7 @@ public class MainActivity extends Activity {
         v030New.add("כפתור הגדרות נקי בצד ימין למעלה וכפתור אודות בצד שמאל למעלה.");
         v030New.add("מסך אודות מורחב הכולל פרטי מפתח, בדיקת עדכונים, יומן שינויים, מדריך, רישיון פרטי ויומן שגיאות.");
         v030New.add("שינוי סידור צ׳אטים במסך הראשי בלחיצה של שניה וחצי והזזה ימינה/שמאלה, ובלחיצה במסך נהל אתרים.");
-        v030New.add("רענון הצ׳אט בהחלקה קצרה מלמטה למעלה עם אייקון רענון מותאם.");
+        v030New.add("רענון הצ׳אט במשיכה מלמעלה למטה עם אייקון רענון מותאם.");
         v030New.add("התראה אוטומטית על גרסה חדשה עם פירוט מלא (ניתן לכיבוי בהגדרות).");
 
         List<String> v030Fixes = new ArrayList<String>();
@@ -1863,7 +1862,7 @@ public class MainActivity extends Activity {
 
         String[][] guideItems = new String[][]{
                 {"לשוניות ומעבר מהיר", "לחיצה על לשונית עוברת אל הצ׳אט ושומרת את מצבו. להחלפת סדר ישירות מהסרגל הראשי: לחץ לחיצה ארוכה של שניה וחצי על שם הצ׳אט וגרור ימינה או שמאלה."},
-                {"רענון וניווט", "להרענת הדף החלק החלקה קצרה מלמטה למעלה בתחתית המסך, או בחר 'רענן דף' מתפריט ההגדרות (גלגל השיניים בצד ימין למעלה)."},
+                {"רענון וניווט", "להרענת הדף משוך את המסך מלמעלה למטה כשהדף בראשו, או בחר 'רענן דף' מתפריט ההגדרות (גלגל השיניים בצד ימין למעלה)."},
                 {"ניהול אתרים", "מתוך הגדרות ← נהל אתרים ניתן להוסיף, לערוך או למחוק אתרים. לשינוי סדר הרשימה, לחץ על צ׳אט ואז לחץ על המיקום שאליו תרצה להעביר אותו."},
                 {"הגדרות תצוגה ואבטחה", "בהגדרות ניתן לכוון גודל טקסט בנפרד לכל אתר, להפעיל הכהיית אתרים, להפעיל נעילה עם סיסמת המכשיר, לחסום צילומי מסך ולנהל התראות עדכון."},
                 {"שירותי Google ויציאה", "Google Chat נפתח באפליקציה הרשמית מטעמי אבטחה של Google. ליציאה מהאפליקציה לחץ פעמיים על כפתור 'חזור'."}
