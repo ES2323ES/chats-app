@@ -1,0 +1,48 @@
+plugins {
+    id 'com.android.application'
+}
+
+// מפתח חתימה קבוע: מגיע ממשתני סביבה (GitHub Secrets).
+// בלי המשתנים, הבנייה חוזרת לחתימת ה-debug הרגילה.
+def ksPath = System.getenv('KEYSTORE_PATH')
+
+android {
+    namespace 'com.example.chats'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.example.chats'
+        minSdk 24
+        targetSdk 34
+        versionCode 11
+        versionName '0.3.0'
+    }
+
+    signingConfigs {
+        if (ksPath) {
+            chats {
+                storeFile file(ksPath)
+                storePassword System.getenv('KEYSTORE_PASSWORD')
+                keyAlias 'chats'
+                keyPassword System.getenv('KEYSTORE_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            if (ksPath) {
+                signingConfig signingConfigs.chats
+            }
+        }
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+// אין תלויות חיצוניות בכוונה: האפליקציה משתמשת רק ב-Android framework.
